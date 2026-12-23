@@ -1,0 +1,133 @@
+{
+  "id": "lendloopErrors01",
+  "name": "LendLoop: report failed runs",
+  "nodes": [
+    {
+      "id": "lendloopE-1",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "lendloopE-2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url",
+              "name": "convexSiteUrl",
+              "type": "string",
+              "value": "https://YOUR-DEPLOYMENT.convex.site"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "lendloopE-3",
+      "name": "Sign report",
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "sign",
+        "useJson": true,
+        "claimsJson": "={{ JSON.stringify({ aud: 'convex:error', exp: Math.floor(Date.now() / 1000) + 300, key: 'n8n-' + ($('On workflow error').first().json.execution?.id ?? Date.now()), workflow: $('On workflow error').first().json.workflow.name, node: $('On workflow error').first().json.execution?.lastNodeExecuted ?? 'trigger', message: ($('On workflow error').first().json.execution?.error?.message ?? $('On workflow error').first().json.trigger?.error?.message ?? 'Unknown error').slice(0, 300) }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "jwtAuth": {
+          "id": "lendloopToConvex",
+          "name": "LendLoop n8n to Convex"
+        }
+      }
+    },
+    {
+      "id": "lendloopE-4",
+      "name": "Report to LendLoop",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.convexSiteUrl }}/automation/error",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Sign report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign report": {
+      "main": [
+        [
+          {
+            "node": "Report to LendLoop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Etc/UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "active": false
+}

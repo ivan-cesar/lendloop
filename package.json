@@ -1,0 +1,31 @@
+{
+  "name": "lendloop",
+  "version": "1.0.0",
+  "description": "Neighborhood tool lending board",
+  "scripts": {
+    "dev": "next dev",
+    "dev:convex": "convex dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
+    "test": "vitest run",
+    "n8n:render": "node scripts/n8n-render.mjs"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.3",
+    "convex": "^1.52.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "convex-test": "^0.0.76",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}
